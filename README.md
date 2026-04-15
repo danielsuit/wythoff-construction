@@ -1,59 +1,55 @@
-# Wythoff Cuboctahedron Flag Construction
+# Wythoff Polyhedra — {5,3} Flag Construction
 
-This project contains a Wolfram Language program that constructs and visualizes a **cuboctahedron** using a Wythoff/Coxeter approach for the symmetry group `{4,3}`.
+A Mathematica notebook that constructs and visualizes all Wythoff-derived polyhedra from the icosahedral symmetry group **{5,3}** using **flag-based BFS traversal**. By choosing a single seed point on the Schwarz triangle, you can generate seven distinct uniform polyhedra — all from the same reflection group.
 
-The script in [WythoffPolyhedra_9.wl](WythoffPolyhedra_9.wl) does three main things:
+---
 
-1. Generates the reflection group from three mirror generators (`r0`, `r1`, `r2`).
-2. Builds the cuboctahedron geometry from a seed point orbit.
-3. Splits each Coxeter chamber into **two flag triangles** (square-face flag and triangle-face flag), producing:
-   - 48 chambers
-   - 96 total flags (`48 x 2`)
+## How It Works
 
-## What The Program Computes
+The construction follows three stages:
 
-For each group element (chamber), the code computes:
+1. **Mirror setup** — Computes the three Coxeter reflection normals for the {5,3} group and builds the corresponding 3×3 reflection matrices `r0`, `r1`, `r2`.
+2. **Group generation** — Enumerates all 120 group elements via BFS over products of the generators, forming the full icosahedral symmetry group.
+3. **Polyhedron construction** — Applies each group element to a chosen seed point to produce vertices, then extracts edges (by nearest-neighbor distance) and faces (via parabolic subgroups ⟨r0,r1⟩, ⟨r1,r2⟩, ⟨r0,r2⟩).
+4. **Flag enumeration** — Builds all (vertex, edge, face) incidence triples (flags) and traverses them via BFS, one reflection at a time.
+5. **3D rendering** — Renders each BFS step as a `Graphics3D` frame, coloring flag triangles by face type and highlighting the current and parent flags.
 
-- A chamber vertex (`g . seed`)
-- The neighboring vertex across the `r1` action
-- The midpoint of that polyhedron edge
-- Adjacent square and triangle face centers
-- Two flag triangles:
-  - Square flag: `(vertex, edgeMid, squareCenter)`
-  - Triangle flag: `(vertex, edgeMid, triCenter)`
+---
 
-It also derives the global combinatorics of the cuboctahedron:
+## Seed Choices
 
-- 12 vertices
-- 24 edges
-- 8 triangular faces
-- 6 square faces
+Set `$seedChoice` at the top of the file to select which polyhedron to generate:
 
-## Visual Output
+| Seed | Polyhedron | V | E | F |
+|---|---|---|---|---|
+| `"V12"` | Dodecahedron | 20 | 30 | 12 pentagons |
+| `"V01"` | Icosahedron | 12 | 30 | 20 triangles |
+| `"V02"` | Icosidodecahedron | 30 | 60 | 20△ + 12⬠ |
+| `"V12-V01"` | Truncated Dodecahedron | 60 | 90 | 20△ + 12 decagons |
+| `"V12-V02"` | Truncated Icosahedron | 60 | 90 | 12⬠ + 20 hexagons |
+| `"V01-V02"` | Rhombicosidodecahedron | 60 | 120 | 20△ + 30□ + 12⬠ |
+| `"interior"` | Truncated Icosidodecahedron | 120 | 180 | 30□ + 20 hex + 12 dec |
 
-When run, the script renders and exports:
+---
 
-- `cuboctahedron_96flags.png`: full 3D view of all 96 flags
-- A set of chamber progression frames in:
-  - `~/Desktop/cuboctahedron_chambers/`
-- `cuboctahedron_chambers_summary.png`: legend + sampled step-by-step grid
+## Key Components
 
-All outputs are written to the desktop directory (`$HomeDirectory/Desktop`) by default.
+- **`coxeterNormals[p, q]`** — Computes the three mirror normals for a Coxeter group {p,q}
+- **`reflectionMatrix[normal]`** — Builds a 3×3 Householder reflection matrix from a normal vector
+- **`generateGroup[generators]`** — BFS-enumerates the full symmetry group from a list of generators
+- **`findFacesFromSubgroup[subGenerators]`** — Extracts faces using cosets of a parabolic subgroup
+- **`orderPolygon[indices]`** — Sorts face vertex indices by angular order around the face center
+- **`renderStep[k]`** — Renders the k-th BFS step as a 3D `Graphics3D` scene
 
-## How To Run
+---
 
-### Option 1: Mathematica / Wolfram Notebook
+## Output
 
-Open [WythoffPolyhedra_9.wl](WythoffPolyhedra_9.wl) in Mathematica and evaluate the script.
+Running the notebook prints per-step stats (group order, vertex/edge/face count, Euler characteristic check, adjacency errors) and renders an animated walkthrough of the full flag complex — one frame per flag — showing how reflections `r0`, `r1`, `r2` propagate across the polyhedron.
 
-### Option 2: Command Line (`wolframscript`)
+---
 
-```bash
-wolframscript -file WythoffPolyhedra_9.wl
-```
+## Requirements
 
-## Notes
-
-- The script prints construction diagnostics (group generation, counts, Euler check).
-- Rendering uses `Graphics3D` with dark background and color-coded reflection sides (`r0`, `r1`, `r2`).
-- The file currently includes a large embedded output block at the end from prior evaluation; this is not required for core computation.
+- **Mathematica** (Wolfram Language), version 12+
+- No external packages required
